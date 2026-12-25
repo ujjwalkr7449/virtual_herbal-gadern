@@ -1,0 +1,5 @@
+import { MessageCircle, Send, Sprout, X } from 'lucide-react';
+
+export default function ChatWidget({open,setOpen,messages,busy,input,setInput,send}) {
+  return <><button className="chat-fab" aria-label="Open Veda assistant" onClick={()=>setOpen(true)}><MessageCircle size={21}/><span>Ask Veda</span></button>{open&&<div className="chat-panel"><div className="chat-head"><span className="chat-avatar"><Sprout size={19}/></span><div><b>Veda assistant</b><small>Home remedies, plant knowledge & site help</small></div><button onClick={()=>setOpen(false)} aria-label="Close chat"><X/></button></div><div className="chat-disclaimer">General information only · Not a medical professional</div><div className="chat-messages">{messages.map((m,i)=><div key={i} className={'bubble '+m.role}>{m.text}</div>)}{busy&&<div className="bubble assistant">Thinking…</div>}</div><form onSubmit={send} className="chat-form"><input value={input} onChange={e=>setInput(e.target.value)} placeholder="Ask about remedies, plants or this site…"/><button disabled={busy||!input.trim()} aria-label="Send"><Send size={17}/></button></form></div>}</>;
+}
