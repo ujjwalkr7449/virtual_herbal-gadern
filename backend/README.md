@@ -1,7 +1,7 @@
 # Backend requirements
 
 - Python 3.10 or newer.
-- PostgreSQL 14 or newer for the application database.
+- SQLite is used automatically for local development. PostgreSQL 14 or newer is required for deployment.
 - Python packages are declared in `requirements.txt`.
 
 From the project root, create and activate a virtual environment, then install and run:

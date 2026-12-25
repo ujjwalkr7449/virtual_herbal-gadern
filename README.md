@@ -24,9 +24,9 @@ A botanical wellness site and gardener marketplace. The React frontend has separ
 All routers are registered by the app entry point; existing `/api/...` URLs stay the same.
 ## Run locally
 
-Requirements: Node.js 20.19+ (or 22.12+), Python 3.10+, and PostgreSQL 14+. Frontend packages and exact versions are declared in `frontend/package.json` and locked in `frontend/package-lock.json`. Backend packages are declared in `backend/requirements.txt`.
+Requirements: Node.js 20.19+ (or 22.12+) and Python 3.10+. Local development uses an ignored SQLite file by default. Deployments need PostgreSQL 14+ and a valid `DATABASE_URL`. Frontend packages and exact versions are declared in `frontend/package.json` and locked in `frontend/package-lock.json`. Backend packages are declared in `backend/requirements.txt`.
 
-1. Create a PostgreSQL database and role. Copy `.env.example` to `.env`; set `DATABASE_URL` and a unique `JWT_SECRET`. Add `GROQ_API_KEY` if you want the hosted chatbot. Keep `.env` private.
+1. Copy `.env.example` to `.env` and set a unique `JWT_SECRET`. Local development uses SQLite automatically. Set `DATABASE_URL` to your PostgreSQL connection string only if you have configured that database. Add `GROQ_API_KEY` if you want the hosted chatbot. Keep `.env` private.
 2. In the project root, install backend dependencies and start the API:
 
    ```powershell

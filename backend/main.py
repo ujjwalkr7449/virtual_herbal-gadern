@@ -35,14 +35,19 @@ if ENVIRONMENT == "production":
         raise RuntimeError("Production GROQ_API_KEY must be configured in the backend environment.")
     if not CORS_ORIGINS or "*" in CORS_ORIGINS:
         raise RuntimeError("Production CORS_ORIGINS must list trusted frontend origins, not a wildcard.")
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg://aushadi:aushadi@localhost:5432/aushadi_veda")
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{Path(__file__).resolve().parent.parent / 'aushadi_veda.db'}")
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
 elif DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
-if ENVIRONMENT == "production" and ("aushadi:aushadi@" in DATABASE_URL or "localhost" in DATABASE_URL or "127.0.0.1" in DATABASE_URL):
-    raise RuntimeError("Production DATABASE_URL must point to a provisioned database with unique credentials.")
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+if ENVIRONMENT == "production" and not DATABASE_URL.startswith("postgresql+psycopg://"):
+    raise RuntimeError("Production DATABASE_URL must use the PostgreSQL psycopg driver.")
+if ENVIRONMENT == "production" and ("localhost" in DATABASE_URL or "127.0.0.1" in DATABASE_URL):
+    raise RuntimeError("Production DATABASE_URL must point to a provisioned remote database.")
+engine_options = {"pool_pre_ping": True}
+if DATABASE_URL.startswith("sqlite"):
+    engine_options["connect_args"] = {"check_same_thread": False}
+engine = create_engine(DATABASE_URL, **engine_options)
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 class Base(DeclarativeBase): pass
@@ -298,6 +303,14 @@ async def save_product_images(images: list[UploadFile]) -> list[str]:
         raise
     return saved
 
+
+if __package__ in (None, ""):
+    import sys
+
+    project_root = str(Path(__file__).resolve().parent.parent)
+    if project_root not in sys.path:
+        sys.path.insert(0, project_root)
+    sys.modules.setdefault("backend.main", sys.modules[__name__])
 
 from backend.routers import admin, auth, chatbot, marketplace, orders, personal
 
